@@ -1,0 +1,7 @@
+# the raw Articraft corpus (9996 assets), seeded 90/10 on-disk split
+defaults:
+  - base
+  - _self_
+
+data_type: "articraft"
+data_path: "datasets/articraft/data"

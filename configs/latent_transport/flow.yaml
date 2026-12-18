@@ -1,0 +1,8 @@
+# the barrier's latent articulation flow (src/model/latent_transport.py): RK4 over an fp32 velocity MLP
+latent_dim: ${feature_dim}
+hidden_dim: 128
+n_steps: 8
+# Elementwise velocity cap b * tanh(v / b); 0 disables bounding.
+velocity_bound: 10.0
+# ablation (off): no velocity field, the latent moves on the straight line z0 + u W xi (W a linear map of the twist)
+linear: false

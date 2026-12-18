@@ -1,0 +1,6 @@
+# particulate's lists plus Articraft without its degenerate-limit assets
+defaults:
+  - base
+  - _self_
+
+list_dir: "./configs/data_list/particulate_articraft_clean/"

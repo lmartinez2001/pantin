@@ -1,0 +1,6 @@
+z_triplane_channels: 256
+z_triplane_resolution: 128
+# rolled 3D-aware UNet (src/model/PVCNN/unet_3daware.py): levels and the width of the first
+unet_cfg:
+  depth: 3
+  start_hidden_channels: 32

@@ -1,0 +1,6 @@
+# Articraft only, 90 train / 10 val (smoke-test set)
+defaults:
+  - base
+  - _self_
+
+list_dir: "./configs/data_list/tiny/"

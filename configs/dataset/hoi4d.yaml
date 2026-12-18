@@ -1,0 +1,8 @@
+# EVAL ONLY: real scans (hoi4d), every asset as the val split; never train on it
+defaults:
+  - base
+  - _self_
+
+data_type: "hoi4d"
+data_path: "datasets/hoi4d"
+val_fraction: 1.0

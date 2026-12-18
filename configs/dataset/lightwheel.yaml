@@ -1,0 +1,8 @@
+# EVAL ONLY: all 243 Lightwheel assets as the val split
+defaults:
+  - base
+  - _self_
+
+data_type: "lightwheel"
+data_path: "datasets/lightwheel"
+val_fraction: 1.0

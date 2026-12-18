@@ -1,0 +1,45 @@
+[project]
+name = "pantin"
+version = "0.1.0"
+description = "Pantin: Predicting 3D Articulations From Continuous Representations"
+requires-python = ">=3.10,<3.11"
+# PyTorch 2.4.0+cu124 on Linux GPUs, standard PyPI wheel on macOS.
+dependencies = [
+    "torch==2.4.0",
+    "lightning==2.2.0",
+    "hydra-core==1.3.2",
+    "omegaconf==2.3.0",
+    "numpy==2.2.6",
+    "scipy==1.15.3",
+    "scikit-learn==1.7.2",
+    "trimesh[easy]==4.12.2",
+    "yourdfpy==0.0.60",
+    "einops==0.8.2",
+    "wandb==0.27.2",
+    "hdbscan==0.8.44",
+    "PyMaxflow==1.3.2",
+    "tqdm==4.68.2",
+    "setuptools==80.10.2",  # lightning 2.2 imports pkg_resources
+    "yacs==0.1.8",  # PartField's checkpoint unpickles a yacs CfgNode
+    "huggingface-hub==1.20.1",
+    "threadpoolctl==3.7.0",  # pin BLAS threads per DataLoader worker
+]
+
+[dependency-groups]
+dev = ["pytest==9.1.1", "ruff"]
+
+[tool.uv]
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu124", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src", "scripts"]

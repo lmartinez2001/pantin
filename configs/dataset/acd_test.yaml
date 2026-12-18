@@ -1,0 +1,6 @@
+# EVAL ONLY: SINGAPO's 135-object zero-shot ACD subset (no train list)
+defaults:
+  - base
+  - _self_
+
+list_dir: "./configs/data_list/acd_test/"

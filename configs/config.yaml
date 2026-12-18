@@ -1,0 +1,110 @@
+# Main Pantin training config (`train.py -c configs/config.yaml`).
+# Defaults correspond to Stage 1 (encoder trunk); override via Hydra CLI flags for Stage 2.
+defaults:
+  - dataset: tiny
+  - loss: default
+  - model: default
+  - pvcnn: default
+  - latent_transport: flow
+  - _self_
+
+name: default
+seed: 42
+output_dir: ./exp_results
+# processes per run: auto = one per visible GPU (1 on a CPU host); an int pins it (a CPU DDP smoke: devices=2 under gloo)
+devices: auto
+# true: resume optimizer/epoch/wandb run from the newest exp_results/<name>/*/ ckpt; false: ckpt_path is a weights-only hot start
+continue_training: false
+ckpt_path: ""
+# hot start only: comma list of modules NOT taken from ckpt_path (a checkpoint carries every head it built, trained or not)
+hot_start_skip: ""
+
+# AdamW, decoupled weight decay on every parameter (Particulate: 0.01); weight_decay=0 reproduces the Adam runs
+weight_decay: 0.01
+lr: 5e-5
+# lr of the LoRA adapters (model: lora_rank > 0); the heads stay at lr
+lora_lr: 1e-4
+# lr of the trunk (pvcnn, triplane transformer, normals branch) and the twist head when it trains in full
+# (lora_rank = 0); null = lr; 0 = frozen trunk (pvcnn, transformer, normals branch; the twist head trains at lr).
+# The range fine-tune of pt_ft_t2e5_beta_rest25 ran 2e-5 under lr 1e-4
+trunk_lr: null
+# N > 0: the trunk frozen except its last N transformer blocks, the transformer's final norm and the upsampler
+# after them (at trunk_lr); pvcnn, the downsampler, the skip MLP and the normals branch stay frozen. 0 = off
+trunk_last_blocks: 0
+# linear lr ramp, optimizer steps
+lr_warmup_steps: 500
+# cosine tail over the LAST lr_decay_epochs epochs down to lr_final_ratio x lr (0 = constant after warmup),
+# placed by optimizer step so a resume or a branch from an epoch=NN.ckpt picks it up where its steps fall
+lr_decay_epochs: 50
+lr_final_ratio: 0.1
+training_epochs: 180
+# one epoch = this many batches whatever the dataset
+limit_train_batches: 3000
+# cadence of the permanent epoch=NN.ckpt archive (last.ckpt is written every epoch)
+save_every_epoch: 30
+check_val_every_n_epoch: 10
+# micro-batches per optimizer step; effective batch = grad_accum_steps * train_batch_size
+grad_accum_steps: 1
+# Lightning Trainer precision: 32-true | bf16-mixed | 16-mixed.
+precision: "bf16-mixed"
+# Allow TF32 for fp32 matmuls on Ampere+ GPUs (contrastive cosines stay strict fp32).
+tf32_matmul: true
+# Disable cuDNN algorithm autotuning for reproducible convolutions.
+cudnn_benchmark: false
+# >0: clip the global grad norm
+grad_clip_norm: 0.0
+# every N optimizer steps: per-group lr, grad norm, true AdamW update ratio (0 = never)
+log_optim_every: 50
+# every N steps: per-term grad norms and pairwise cosines on every trainable parameter (0 = never; a second backward)
+log_grad_conflict_every: 0
+
+# frozen InfoNCE temperature: logits = exp(cos * logit_scale), reached by a linear ramp from 1 over
+# logit_scale_warmup_epochs (0 = fixed)
+logit_scale: 1.0
+logit_scale_warmup_epochs: 0
+
+# train only: points fed to the encoder per step (0 = the whole pc_num_pts cloud); losses still read every point
+encode_points: 0
+
+# train-split geometric augmentation; the flags compose into one similarity y = s R x + T
+augment:
+  # one quarter turn about z per sample (Particulate's recipe); exclusive with global_se3
+  rot_z90: true
+  # continuous rotation (Euler angles uniform in +-rot_max_deg), re-normalization, then translation uniform in +-trans_max
+  global_se3: false
+  rot_max_deg: 180.0
+  trans_max: 0.05
+  # with rot_z90 + dataset.pair_correspondence: the pair draws its own quarter turn (refused with barrier / flow terms)
+  pair_rot_independent: true
+  # translation ~ N(0, translation_std)^3, clipped to the headroom left after scaling (normalized units)
+  random_translation: true
+  translation_std: 0.036
+  # scale ~ N(1, scale_std), redrawn beyond +-scale_clip_sigma sigma
+  random_scale: true
+  scale_std: 0.025
+  scale_clip_sigma: 2.0
+
+# contrastive sampling per anchor (one positive per anchor, drawn by the loader); negative strategies are mixed by
+# count (active iff > 0)
+n_neg_random: 128     # uniform:       drawn uniformly from the complement
+n_neg_hard_pc: 0      # 3D-hard:       weight 1/dist to the positive, Euclidean space
+n_neg_feat_pc: 128    # feature-hard:  weight 1/(1-cos) to the anchor, feature space
+n_neg_adj_pc: 0       # adj-3D-hard:   weight 1/dist, only from parts tree-adjacent to the anchor
+n_neg_feat_topk: false  # feature-hard as the n_neg_feat_pc distinct hardest candidates (no replacement, no weights)
+# negatives curriculum (train): each count above ramps linearly from its *_start (null = that count, no ramp) over
+# neg_curriculum_epochs (0 = off); validation always uses the counts above
+neg_curriculum_epochs: 0
+n_neg_random_start: null
+n_neg_hard_pc_start: null
+n_neg_feat_pc_start: null
+n_neg_adj_pc_start: null
+# negatives per anchor for the cross-pose InfoNCE (loss.use_cross_pose), mixed by count as above; 3D distances
+# and tree adjacency are read in pose b, feature hardness against the pose-a anchor
+n_neg_xpose: 256          # uniform
+n_neg_xpose_hard_pc: 0    # 3D-hard
+n_neg_xpose_feat_pc: 0    # feature-hard
+n_neg_xpose_adj_pc: 0     # adj-3D-hard
+n_neg_xpose_feat_topk: false
+# loss.use_pose_code: the last pose_code_dim triplane channels encode the joint state as E(x), x the travel
+# from the lower stop (from rest for a continuous joint), on dim / 2 harmonics of the turn (src/losses/pose_code.py)
+pose_code_dim: 32

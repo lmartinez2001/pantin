@@ -1,0 +1,3 @@
+[submodule "thirdp/particulate"]
+	path = thirdp/particulate
+	url = https://github.com/RuiningLi/particulate

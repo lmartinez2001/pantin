@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.env
+datasets/
+exp_results/
+checkpoints/*
+!checkpoints/README.md
+predictions/
+results/
+wandb/
+*.ckpt
+*.npz

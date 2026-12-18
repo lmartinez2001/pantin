@@ -1,0 +1,6 @@
+# EVAL ONLY: Artiverse's test split; 83 of its objects are acd_test objects, never train on it
+defaults:
+  - base
+  - _self_
+
+list_dir: "./configs/data_list/artiverse_test/"

@@ -1,0 +1,6 @@
+# EVAL ONLY: SINGAPO's 77 PartNet-Mobility test objects (no train list)
+defaults:
+  - base
+  - _self_
+
+list_dir: "./configs/data_list/partnet_test/"

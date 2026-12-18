@@ -1,0 +1,31 @@
+# weight of the contrastive term (hierarchical InfoNCE); per-negative tree-distance margin alpha * (t - 1) (0 = plain)
+triplet: 1.0
+hierarchical_infonce_alpha: 0.2
+# twist (screw) regression: l2 | l1 | smooth_l1; use_twist=false builds no twist head
+use_twist: true
+twist: 4.0
+twist_loss_type: smooth_l1
+twist_smooth_l1_beta: 0.1
+# point weights n_part^-alpha in the twist loss: 0 = per-point mean, 1 = per-part mean (small parts weigh as the casing)
+twist_part_balance: 0.0
+# InfoNCE across corresponding points of the two poses (needs dataset.pair_correspondence)
+use_cross_pose: true
+cross_pose: 1.0
+# pose code on the last pose_code_dim channels (see config.yaml): anchors the block to E(x) in both poses
+# (pose_abs), ties the corresponding pair by the relative rotation R_delta (pose_rel)
+use_pose_code: true
+pose_abs: 1.0
+pose_rel: 1.0
+# Barrier family (joint-limit SDF on latent flow trajectories): disabled in Stage 1, enabled in Stage 2.
+use_barrier: false
+barrier_bnd: 1.0
+barrier_int: 1.0
+barrier_pooled: 1.0
+# random subset of points per step for the per-point barrier terms (0 = all)
+barrier_num_points: 8192
+# add a contact term to the pooled barrier: the part moved along its mean twist against the rest of the cloud
+barrier_geometry: false
+# limit regression head on the part-pooled embedding and twist (needs use_barrier): the two limits as flow-unit
+# offsets from the pose, read at inference with evaluate.py --range-source head instead of the barrier's roots
+use_limit_head: false
+limit_reg: 1.0

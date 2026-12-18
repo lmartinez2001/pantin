@@ -1,0 +1,2 @@
+# Keep `ruff format .` (CLAUDE.md 2b) off the third-party submodules.
+extend-exclude = ["thirdp"]

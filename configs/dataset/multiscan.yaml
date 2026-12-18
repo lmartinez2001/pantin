@@ -1,0 +1,8 @@
+# EVAL ONLY: real scans (multiscan), every asset as the val split; never train on it
+defaults:
+  - base
+  - _self_
+
+data_type: "multiscan"
+data_path: "datasets/multiscan"
+val_fraction: 1.0

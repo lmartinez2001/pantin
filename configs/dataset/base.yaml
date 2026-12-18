@@ -1,0 +1,58 @@
+# Shared by every dataset config (defaults: [base]); a corpus file sets data_type / data_path / lists.
+data_type: "data_list"
+data_path: ""
+# data_list: one <corpus>_<role>.json per role under list_dir; a single corpus: its own train/val lists or,
+# without them, a seeded on-disk split of val_fraction (max_samples > 0 caps the corpus first)
+list_dir: ""
+train_list: ""
+val_list: ""
+val_fraction: 0.1
+max_samples: 0
+
+# DataLoader workers per DDP rank.
+train_num_workers: 3
+val_num_workers: 1
+train_batch_size: 2
+val_batch_size: 2
+pc_num_pts: 100000
+# triplet pool per sample: anchors (one positive each), negative candidates per anchor
+n_art_anchor: 1024
+n_neg_pairs: 1024
+# discard assets with more parts than this (0 disables)
+max_parts: 16
+
+# pose: eval_pose pins both splits (random | max | min | zero); train_pose_dist shapes the train draw
+# (uniform | beta: Beta(a, b) over the range | rest: 0 | min: the lower stop)
+eval_pose: random
+train_pose_dist: uniform
+train_pose_beta_a: 0.5
+train_pose_beta_b: 0.5
+# train split: probability that the whole object is drawn at rest (Particulate: 0.25 of its clouds)
+train_rest_prob: 0.0
+# pose curriculum (train): a bounded joint draws its normalized coordinate (q - lower) / (upper - lower) over [0, f],
+# f ramping linearly from train_pose_frac_start to 1 over train_pose_frac_epochs (0 = off, the full range)
+train_pose_frac_start: 1.0
+train_pose_frac_epochs: 0
+# in-training validation once per listed pose, under val/ (random), val_rest/, val_high/, val_min/
+# (list or comma string); null = eval_pose only
+val_poses: [random, zero, max]
+
+# precomputed <uid>.meta.json / <uid>.geom.npz assets (scripts/py/precompute_dataset.py --group <list dir>):
+# always (a missing file raises) | auto (a missing file rebuilds the asset from the URDF on every draw, 12x the
+# CPU per sample, silently) | never
+use_precomputed: always
+# emit a unit surface normal per point (batch key "normals")
+return_normals: true
+# also return the posed mesh and each point's face (mesh_vertices, mesh_faces, point_face_index)
+return_mesh: false
+
+# a second configuration per item (pc_pair, part_id_pair, theta_pair): with pair_correspondence the SAME
+# points re-posed so rows correspond 1:1 (train split only), else an independently sampled cloud
+sample_pair: true
+pair_correspondence: true
+# second-pose draw: independent | small_gap (Gaussian step of pair_gap_frac * range, or with pair_global_prob a redraw)
+pair_coupling: independent
+pair_gap_frac: 0.1
+pair_global_prob: 0.2
+# pair_correspondence: probability that pose B is the rest pose
+pair_rest_prob: 0.25

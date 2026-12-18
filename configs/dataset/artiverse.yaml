@@ -1,0 +1,10 @@
+# Artiverse's own 80/10 split (5.4k objects); its test side is artiverse_test
+defaults:
+  - base
+  - _self_
+
+data_type: "artiverse"
+data_path: "datasets/artiverse"
+list_dir: "./configs/data_list/artiverse/"
+train_list: "artiverse_train.json"
+val_list: "artiverse_val.json"

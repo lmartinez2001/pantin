@@ -1,0 +1,24 @@
+# @package _global_
+# flat: model_trainer reads these as top-level cfg attributes
+triplane_channels_low: 128
+# plane channels the heads read; checkpoints saved at 512 lose their 64 SDF rows on load
+triplane_channels_high: 448
+# kept at PartField's 512 so its mlp.0 weights load
+triplane_mlp_hidden: 512
+transformer_dim: 1024
+# PartField's model_objaverse.ckpt for the PVCNN + transformer ("" = random init)
+partfield_init: thirdp/particulate/PartField/model/model_objaverse.ckpt
+feature_dim: 128
+twist_dim: 64
+# per-point normals -> Fourier embed (3 + 6 * bands) -> [LayerNorm] -> MLP -> planes concatenated before the
+# transformer (needs dataset.return_normals)
+use_normals_branch: true
+normals_fourier_bands: 8
+normals_embed_norm: true
+normals_mlp_hidden: 128
+normals_branch_dim: 64
+# twist target: false = origin-reduced screw (omega, v); true = point-reduced (omega, v + omega ^ x)
+use_moment_twist: false
+# Optional rank-r LoRA adapters on the six transformer blocks (0 disables).
+lora_rank: 0
+lora_alpha: 32

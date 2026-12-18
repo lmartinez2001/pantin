@@ -1,0 +1,8 @@
+# the raw PartNet-Mobility corpus; max_samples caps it for inspection
+defaults:
+  - base
+  - _self_
+
+data_type: "partnet_mobility"
+data_path: "datasets/partnet-mobility"
+max_samples: 64

@@ -1,0 +1,6 @@
+# PartNet-Mobility (2115 train) + GRScenes (3528 train); val = SINGAPO's 77 PartNet-Mobility test objects
+defaults:
+  - base
+  - _self_
+
+list_dir: "./configs/data_list/particulate/"
