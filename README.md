@@ -8,6 +8,7 @@
   <a href="https://arxiv.org/abs/2612.27679"><img src="https://img.shields.io/badge/arXiv-2612.27679-b31b1b?style=flat&logo=arxiv&logoColor=white&labelColor=1f2937" alt="arXiv:2612.27679"></a>
   <a href="https://lmartinez2001.github.io/pantin"><img src="https://img.shields.io/badge/Project-Website-2563eb?style=flat&logo=githubpages&logoColor=white&labelColor=1f2937" alt="Project Website"></a>
   <a href="https://huggingface.co/LouisM2001/pantin"><img src="https://img.shields.io/badge/Checkpoints-Hugging_Face-0f766e?style=flat&logo=huggingface&logoColor=white&labelColor=1f2937" alt="Pantin Checkpoints"></a>
+  <a href="https://huggingface.co/datasets/LouisM2001/pantin-lightwheel"><img src="https://img.shields.io/badge/Lightwheel-Dataset-0f766e?style=flat&logo=huggingface&logoColor=white&labelColor=1f2937" alt="Lightwheel Preprocessed Dataset"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10+-3776ab?style=flat&logo=python&logoColor=white&labelColor=1f2937" alt="Python 3.10+"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/PyTorch-2.4+-ee4c2c?style=flat&logo=pytorch&logoColor=white&labelColor=1f2937" alt="PyTorch 2.4+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat&labelColor=1f2937" alt="MIT License"></a>
@@ -35,6 +36,7 @@ src/
   inference/        # Clustering, mesh/spatial refinement, joint readout, kinematic tree, bounds
   eval/             # Parallel benchmark runner, metrics (rest, articulated, Table 3, limits)
 scripts/py/
+  download_lightwheel.py # Download & unpack preprocessed Lightwheel benchmark from Hugging Face
   evaluate.py       # Parallel multi-GPU benchmark evaluation and summary CLI
   precompute_dataset.py  # Offline URDF -> precomputed asset converter
 train.py            # Hydra training entry point (Stage 1 encoder & Stage 2 range module)
@@ -123,10 +125,22 @@ Place datasets under `datasets/` matching the layout expected by `src/data/loade
 | PartNet-Mobility | `datasets/partnet-mobility/` | Training + `partnet_test` (77 objects) |
 | GRScenes | `datasets/grscenes/` | Training |
 | Articraft | `datasets/articraft/data/` | Training (filtered split: `particulate_articraft_clean`) |
-| Lightwheel | `datasets/lightwheel/` | Evaluation only (243 objects) |
+| Lightwheel | `datasets/lightwheel/` | Evaluation only (243 objects, [preprocessed on HF](https://huggingface.co/datasets/LouisM2001/pantin-lightwheel), CC-BY-NC-4.0) |
 | ACD | `datasets/acd/` | Evaluation only (`acd_test`, 135 objects) |
 
-For fast multi-worker training, precompute URDF meshes and kinematics once per corpus:
+### Lightwheel Benchmark (Preprocessed)
+
+The preprocessed Lightwheel evaluation benchmark (all 243 assets converted to URDF and packed with precomputed rest-pose geometry) is hosted on Hugging Face at [`LouisM2001/pantin-lightwheel`](https://huggingface.co/datasets/LouisM2001/pantin-lightwheel) under the upstream **CC-BY-NC-4.0** license (non-commercial research use, evaluation only — never train on it). Download and unpack it directly into `datasets/lightwheel/` with:
+
+```bash
+uv run scripts/py/download_lightwheel.py
+```
+
+The unpacked directory already includes `<uid>.meta.json` and `<uid>.geom.npz` alongside `model.urdf` and `assets/meshes/*.ply`, so no additional `precompute_dataset.py` pass is needed before running `evaluate.py` or `infer.py dataset=lightwheel`.
+
+### Precomputing Other Corpora
+
+For fast multi-worker training on PartNet-Mobility, GRScenes, Articraft, or ACD, precompute URDF meshes and kinematics once per corpus:
 
 ```bash
 # Precompute every split of a training group
